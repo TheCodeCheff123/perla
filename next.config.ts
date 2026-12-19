@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = { devIndicators: false };
+const nextConfig: NextConfig = { output: "export", devIndicators: false };
 
 export default nextConfig;
