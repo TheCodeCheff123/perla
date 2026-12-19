@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- Favicons and the share image, drawn from app/icon.svg and public/art. Run with: npm run brand -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700&display=block">
+<script type="module">
+const load = async (src) => { const im = new Image(); im.src = src; await im.decode(); return im; };
+const canvas = (w, h = w) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
+const blob = (c, type = "image/png", q) => new Promise((r) => c.toBlob(r, type, q));
+const save = (name, body) => fetch(`/save/${name}`, { method: "POST", body });
+
+const svg = await (await fetch("/icon.svg")).text();
+// An explicit size keeps the mark sharp when it is drawn small.
+const icon = (px, text = svg) => load(URL.createObjectURL(new Blob([text.replace("<svg ", `<svg width="${px}" height="${px}" `)], { type: "image/svg+xml" })));
+
+// favicon.ico: three PNGs behind a small directory.
+const sizes = [16, 32, 48], pngs = [];
+for (const s of sizes) { const [c, x] = canvas(s); x.drawImage(await icon(s), 0, 0, s, s); pngs.push(await (await blob(c)).arrayBuffer()); }
+const head = new DataView(new ArrayBuffer(6 + 16 * sizes.length));
+head.setUint16(2, 1, true); head.setUint16(4, sizes.length, true);
+let at = head.byteLength;
+sizes.forEach((s, i) => {
+  const o = 6 + 16 * i;
+  head.setUint8(o, s); head.setUint8(o + 1, s); head.setUint16(o + 4, 1, true); head.setUint16(o + 6, 32, true);
+  head.setUint32(o + 8, pngs[i].byteLength, true); head.setUint32(o + 12, at, true); at += pngs[i].byteLength;
+});
+await save("favicon.ico", new Blob([head, ...pngs]));
+
+// iOS rounds the corners itself, so this one is a full square.
+{ const [c, x] = canvas(180); x.drawImage(await icon(180, svg.replace('rx="40"', 'rx="0"')), 0, 0, 180, 180); await save("apple-icon.png", await blob(c)); }
+
+// Share image.
+const W = 1200, H = 630, [c, x] = canvas(W, H), font = '"Schibsted Grotesk"';
+await Promise.all([500, 700].map((w) => document.fonts.load(`${w} 80px ${font}`)));
+if (!document.fonts.check(`500 80px ${font}`) || ![...document.fonts].some((f) => f.status === "loaded")) throw new Error("font did not load");
+const glow = (cx, cy, r, ...stops) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); stops.forEach(([o, k]) => g.addColorStop(o, k)); x.fillStyle = g; x.fillRect(0, 0, W, H); };
+x.fillStyle = "#0a2266"; x.fillRect(0, 0, W, H);
+glow(0, 0, 620, [0, "#1446b8"], [1, "#1446b800"]);
+glow(880, 560, 760, [0, "#5aa2ff"], [.42, "#1f6bff"], [1, "#1f6bff00"]);
+const art = async (name, cx, cy, w, turn = 0, alpha = 1) => {
+  const im = await load(`/art/${name}.webp`), h = w * im.naturalHeight / im.naturalWidth;
+  x.save(); x.globalAlpha = alpha; x.translate(cx, cy); x.rotate(turn); x.drawImage(im, -w / 2, -h / 2, w, h); x.restore();
+};
+await art("key", 1120, 120, 170, .2);
+await art("gem", 700, 90, 120, -.2);
+await art("clam-31", 885, 345, 680);
+await art("coin", 1110, 520, 190, .15);
+
+const mark = await icon(400, svg.replace(/<rect[^>]*>/, "").replace('viewBox="0 0 160 160"', 'viewBox="20 32 120 108"'));
+x.drawImage(mark, 70, 56, 64, 64);
+x.fillStyle = "#fff"; x.textBaseline = "alphabetic";
+const say = (t, px, py, size, weight, track) => { x.font = `${weight} ${size}px ${font}`; x.letterSpacing = `${size * track}px`; x.fillText(t, px, py); };
+say("perla", 144, 103, 50, 700, -.05);
+["Keep your", "coins where", "only you", "can open."].forEach((t, i) => say(t, 70, 268 + i * 84, 86, 500, -.045));
+await save("opengraph-image.jpg", await blob(c, "image/jpeg", .9));
+await fetch("/done", { method: "POST" });
+</script>

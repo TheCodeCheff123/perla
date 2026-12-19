@@ -59,7 +59,12 @@ export function Start() {
           </div>
           <div className="footer-word" aria-hidden="true">{[...brand.toLowerCase()].map((c, i) => <span key={i} style={{ "--i": i } as React.CSSProperties}>{c}</span>)}</div>
         </div>
-        <p className="small"><span>© 2026 {brand}</span><span>Crypto prices go up and down. Only you hold your keys, so keep your recovery phrase safe.</span></p>
+        <div className="footer-end">
+          <p className="small"><span>© 2026 {brand}</span><span>Crypto prices go up and down. Only you hold your keys, so keep your recovery phrase safe.</span></p>
+          <a className="to-top" href="#top" aria-label="Back to top">
+            {[0, 1].map((i) => <svg key={i} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.500v-15M5.500 11 12 4.500l6.500 6.500" /></svg>)}
+          </a>
+        </div>
       </footer>
     </>
   );

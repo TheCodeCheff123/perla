@@ -7,6 +7,8 @@ Marketing site for a crypto vault. Next.js, no UI libraries.
 - `components/Pit.tsx`, `Day.tsx` and `Rings.tsx` are the full-width scenes between the card sections.
 - `components/Scene.tsx` draws what is inside each card.
 - `studio/scene.html` is the 3D artwork. `npm run art` renders it to `public/art` (needs Google Chrome).
+- `studio/brand.html` is the favicons and share image. `npm run brand` renders them to `app`.
+- Set `NEXT_PUBLIC_SITE_URL` to the live address (with https://) so links shared on social apps show the image.
 - Set `NEXT_PUBLIC_WAITLIST_URL` to a form endpoint that accepts a POST with an `email` field. Until then the form tells visitors that sign-ups aren't open.
 ## About Perla
 
